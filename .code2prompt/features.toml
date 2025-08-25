@@ -1,0 +1,36 @@
+[features.feature_dev]
+description = "Work on the new 'features' capability itself"
+include = [
+  # CLI crate – the new module + wiring
+  "crates/code2prompt/src/features.rs",
+  "crates/code2prompt/src/args.rs",
+  "crates/code2prompt/src/main.rs",
+
+  # Core types these touch indirectly via config/session/template
+  "crates/code2prompt-core/src/configuration.rs",
+  "crates/code2prompt-core/src/session.rs",
+  "crates/code2prompt-core/src/template.rs",
+  "crates/code2prompt-core/src/filter.rs",     # include/exclude logic lives here
+]
+
+
+[features.feature_dev.vars]
+task = "Feature profiles spike"
+owner = "bryson"
+
+[features.core-tests]
+description = "Include the full test suite"
+include = [
+  "crates/code2prompt/tests/**",
+  "crates/code2prompt-core/tests/**",
+  "crates/code2prompt-python/tests/**"
+]
+
+[features.all]
+description = "Include entire codebase without large files and website"
+exclude = [
+  "website/*",
+  "templates/*",
+  "Cargo.toml",
+  "Cargo.lock"
+]

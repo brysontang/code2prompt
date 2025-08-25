@@ -114,6 +114,15 @@ pub struct Cli {
     #[clap(long, value_name = "PERCENT")]
     pub token_map_min_percent: Option<f64>,
 
+    /// Activate one or more features defined in .code2prompt/features.toml
+    #[clap(long, value_delimiter = ',')]
+    pub features: Vec<String>,
+
+    /// List features from .code2prompt/features.toml and exit
+    #[clap(long)]
+    pub list_features: bool,
+    
+
     #[arg(long, hide = true)]
     pub clipboard_daemon: bool,
 }

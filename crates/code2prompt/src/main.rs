@@ -4,6 +4,7 @@
 mod args;
 mod clipboard;
 mod token_map;
+mod features;
 
 use anyhow::{Context, Result};
 use args::Cli;
@@ -50,6 +51,37 @@ fn main() -> Result<()> {
         }
     }
 
+    // ~~~ Features (load & resolve early) ~~~
+    let mut include_from_features: Vec<String> = Vec::new();
+    let mut exclude_from_features: Vec<String> = Vec::new();
+    let mut vars_from_features: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+
+    if let Some((features_path, doc)) = features::load_features_doc(&args.path)? {
+        if args.list_features {
+            println!("Features (from {}):", features_path.display());
+            for (name, desc) in features::list_features(&doc) {
+                match desc {
+                    Some(d) => println!("  - {}: {}", name, d),
+                    None => println!("  - {}", name),
+                }
+            }
+            return Ok(());
+        }
+
+        if !args.features.is_empty() {
+            let resolved = features::resolve_features(&doc, &args.features)?;
+            include_from_features = resolved.include;
+            exclude_from_features = resolved.exclude;
+            vars_from_features = resolved.vars;
+        }
+    } else if args.list_features {
+        println!(
+            "No .code2prompt/features.toml found under {}",
+            args.path.display()
+        );
+        return Ok(());
+    }    
+
     // ~~~ Configuration ~~~
     let mut configuration = Code2PromptConfig::builder();
 
@@ -58,10 +90,17 @@ fn main() -> Result<()> {
         .path(args.path.clone())
         .include_priority(args.include_priority);
 
-    // Configure Selection Patterns
+    // Configure Selection Patterns (merge CLI + features)
+    let mut include_all = args.include.clone();
+    include_all.extend(include_from_features);
+
+    let mut exclude_all = args.exclude.clone();
+    exclude_all.extend(exclude_from_features);
+
     configuration
-        .include_patterns(args.include)
-        .exclude_patterns(args.exclude);
+        .include_patterns(include_all)
+        .exclude_patterns(exclude_all);
+
 
     // Configure Output Format
     let output_format = args.output_format.clone();
@@ -105,7 +144,8 @@ fn main() -> Result<()> {
 
     configuration
         .template_str(template_str.clone())
-        .template_name(template_name);
+        .template_name(template_name)
+        .user_variables(vars_from_features);
 
     // Configure Git
     let diff_branches = parse_branch_argument(&args.git_diff_branch);

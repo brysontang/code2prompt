@@ -11,18 +11,20 @@ code2prompt_core = { path = "../code2prompt-core", version = "3.2.0" }
 clap = { workspace = true }
 env_logger = { workspace = true }
 arboard = { workspace = true }
-anyhow = { workspace = true }
+anyhow = "1"
 colored = { workspace = true }
 indicatif = { workspace = true }
 log = { workspace = true }
 num-format = { workspace = true }
-serde = { workspace = true }
+serde = { version = "1", features = ["derive"] }
 serde_json = { workspace = true }
 inquire = { workspace = true }
 unicode-width = { workspace = true }
 terminal_size = { workspace = true }
 lscolors = { version = "0.20.0", features = ["ansi_term"] }
 ansi_term = "0.12.1"
+toml = "0.8"
+
 [target.'cfg(windows)'.dependencies]
 winapi = { workspace = true }
 
